@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="da-DK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Et enkelt og overskueligt værktøj til dit privatbudget.">
+  <title>Budgetmanager</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Budgetmanager – gå til start">
+      <span class="brand-mark" aria-hidden="true">b</span>
+      <span>budgetmanager</span>
+    </a>
+    <label class="month-control" for="month-filter">
+      <span>Vælg måned</span>
+      <input id="month-filter" type="month">
+    </label>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">PERSONLIG ØKONOMI</p>
+        <h1>Din økonomi</h1>
+        <p class="subheading">Et enkelt overblik over dine indtægter og udgifter.</p>
+      </div>
+    </section>
+
+    <section id="budget-warning" class="warning" role="status" aria-live="polite" hidden>
+      <span class="warning-icon" aria-hidden="true">!</span>
+      <div>
+        <strong>Dine planlagte udgifter overstiger dine forventede indtægter</strong>
+        <p id="warning-message"></p>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="Månedsoversigt">
+      <article class="summary-card">
+        <p class="card-label">Forventede indtægter</p>
+        <p class="summary-value" id="summary-income">0,00 kr.</p>
+        <p class="card-note">Faktiske og planlagte indtægter</p>
+      </article>
+      <article class="summary-card">
+        <p class="card-label">Forventede udgifter</p>
+        <p class="summary-value" id="summary-expenses">0,00 kr.</p>
+        <p class="card-note">Faktiske og planlagte udgifter</p>
+      </article>
+      <article class="summary-card summary-card-balance">
+        <p class="card-label">Forventet saldo</p>
+        <p class="summary-value" id="summary-balance">0,00 kr.</p>
+        <p class="card-note">Indtægter minus udgifter</p>
+      </article>
+    </section>
+
+    <div class="main-grid">
+      <section class="panel" aria-labelledby="transaction-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">REGISTRERING</p>
+            <h2 id="transaction-heading">Tilføj postering</h2>
+          </div>
+        </div>
+
+        <form id="transaction-form" class="form-grid">
+          <label class="field field-full">
+            <span>Beskrivelse</span>
+            <input id="transaction-name" name="name" type="text" maxlength="60" placeholder="F.eks. månedsløn" required>
+          </label>
+
+          <label class="field">
+            <span>Type</span>
+            <select id="transaction-type" name="type">
+              <option value="expense">Udgift</option>
+              <option value="income">Indtægt</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Beløb (kr.)</span>
+            <input id="transaction-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required>
+          </label>
+
+          <label class="field">
+            <span>Kategori</span>
+            <select id="transaction-category" name="category" required></select>
+          </label>
+
+          <label class="field">
+            <span>Dato</span>
+            <input id="transaction-date" name="date" type="date" required>
+          </label>
+
+          <label class="field">
+            <span>Registrér som</span>
+            <select id="transaction-status" name="status">
+              <option value="actual">Faktisk</option>
+              <option value="planned">Planlagt</option>
+            </select>
+          </label>
+
+          <label class="checkbox-field field-full">
+            <input id="transaction-recurring" name="recurring" type="checkbox">
+            <span>Gentag hver måned</span>
+          </label>
+          <p id="recurring-help" class="field-help field-full" hidden>Gentagne posteringer vises som planlagte i denne og alle efterfølgende måneder.</p>
+
+          <div class="form-actions field-full">
+            <button class="primary-button" type="submit">Tilføj postering</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="category-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">KATEGORIER</p>
+            <h2 id="category-heading">Administrér kategorier</h2>
+          </div>
+        </div>
+        <form id="category-form" class="category-form">
+          <label class="field">
+            <span>Kategorinavn</span>
+            <input id="new-category-name" type="text" maxlength="30" placeholder="F.eks. kæledyr" required>
+          </label>
+          <label class="field">
+            <span>Kategoritype</span>
+            <select id="new-category-type">
+              <option value="expense">Udgift</option>
+              <option value="income">Indtægt</option>
+            </select>
+          </label>
+          <button class="secondary-button" type="submit">Tilføj kategori</button>
+        </form>
+        <div class="category-lists">
+          <div>
+            <h3>Udgiftskategorier</h3>
+            <ul id="expense-category-list" class="category-list"></ul>
+          </div>
+          <div>
+            <h3>Indtægtskategorier</h3>
+            <ul id="income-category-list" class="category-list"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel statistics-panel" aria-labelledby="statistics-heading">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">MÅNEDSOVERSIGT</p>
+          <h2 id="statistics-heading">Statistik</h2>
+        </div>
+      </div>
+      <div class="statistics-grid">
+        <div class="stat-block">
+          <h3>Indtægter og udgifter</h3>
+          <p class="stat-description">Sammenligning for den valgte måned.</p>
+          <div id="comparison-chart" class="comparison-chart"></div>
+        </div>
+        <div class="stat-block">
+          <h3>Udgifter fordelt på kategori</h3>
+          <p class="stat-description">Fordelingen af månedens udgifter.</p>
+          <div id="category-chart" class="category-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel transactions-panel" aria-labelledby="transactions-heading">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">POSTERINGER I MÅNEDEN</p>
+          <h2 id="transactions-heading">Posteringer</h2>
+        </div>
+        <span id="transaction-count" class="count-label">0 posteringer</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Beskrivelse</th>
+              <th scope="col">Kategori</th>
+              <th scope="col">Dato</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="amount-heading">Beløb</th>
+            </tr>
+          </thead>
+          <tbody id="transaction-table-body"></tbody>
+        </table>
+      </div>
+      <p id="empty-transactions" class="empty-state">Der er endnu ingen posteringer i denne måned.</p>
+    </section>
+
+    <footer class="footer-note">Budgetmanager · Overblik over privatøkonomien</footer>
+  </main>
+</body>
+</html>
